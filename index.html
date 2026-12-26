@@ -95,6 +95,7 @@ function render(){
  $("kanji").textContent=q.k;
  $("feedback").className="feedback";$("feedback").innerHTML="";
  $("next").disabled=true;$("next").textContent="Periksa jawaban";
+ $("next").onclick=()=>{if(selected===null)return;if(idx<order.length-1){idx++;render()}else result()};
  let distract=shuffle([...new Set(bank.map(x=>x.r).filter(r=>r!==q.r))]).slice(0,3);
  let opts=shuffle([q.r,...distract]);
  $("choices").innerHTML="";
@@ -110,7 +111,6 @@ function choose(r,btn){
  $("score").textContent=`Benar: ${score}`;
  $("next").disabled=false;$("next").textContent=idx===order.length-1?"Lihat hasil":"Soal berikutnya";
 }
-$("next").onclick=()=>{if(selected===null)return;if(idx<order.length-1){idx++;render()}else result()};
 function result(){
  $("fill").style.width="100%";
  let pct=Math.round(score/order.length*100);
