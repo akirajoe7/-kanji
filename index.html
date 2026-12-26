@@ -1,122 +1,117 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>漢字の読み方クイズ – 作</title>
+<title>Kuis Kanji 作</title>
 <style>
-:root{--ink:#20243a;--muted:#687087;--paper:#f5f7ff;--card:#fff;--accent:#5b5bd6;--good:#16834a;--bad:#c43d46}
+:root{--bg:#eef2f0;--card:#fff;--ink:#17242b;--line:#b9c7c2;--accent:#1f4e79;--ok:#1d7a4f;--no:#b3362b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121a1f;--card:#1c272d;--ink:#e8efec;--line:#43545b;--accent:#8cc4f0;--ok:#63d29b;--no:#ff8a7d;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(145deg,#eef0ff,#f8fbff 55%,#e8f7f4);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:var(--ink);min-height:100vh;padding:18px}
-.wrap{max-width:650px;margin:0 auto}
-header{text-align:center;padding:18px 8px 22px}
-.kicker{font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:800}
-h1{font-size:clamp(23px,6vw,34px);margin:8px 0 5px}
-.sub{color:var(--muted);font-size:14px}
-.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 12px 35px #29346b16;border:1px solid #e8eafd}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
-.track{height:8px;background:#eceef8;border-radius:99px;overflow:hidden;margin:12px 0 22px}
-.fill{height:100%;width:0;background:var(--accent);transition:width .25s}
-.prompt{background:#f2f3ff;border-radius:18px;text-align:center;padding:26px 12px;margin-bottom:18px}
-.kanji{font-size:clamp(54px,15vw,78px);font-weight:750;line-height:1.2}
-.instruction{font-size:13px;color:var(--muted);margin-top:10px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{font:inherit;cursor:pointer}
-.choice{background:white;border:1.5px solid #dfe2f2;border-radius:14px;padding:15px 10px;font-size:18px;font-weight:650;color:var(--ink);min-height:58px}
-.choice:disabled{cursor:default;opacity:1}
-.choice.correct{border-color:var(--good);background:#eaf8f0;color:#12683c}
-.choice.wrong{border-color:var(--bad);background:#fff0f0;color:#a62e37}
-.feedback{margin-top:16px;padding:14px;border-radius:14px;background:#f5f6fb;line-height:1.55;display:none}
-.feedback.show{display:block}
-.feedback strong{display:block;margin-bottom:3px}
-.action{margin-top:16px;width:100%;border:0;background:var(--accent);color:white;font-weight:750;border-radius:14px;padding:14px;font-size:16px}
-.action:disabled{opacity:.45;cursor:default}
-.small{font-size:12px;color:var(--muted);text-align:center;margin:16px 0 0}
-.result{text-align:center;padding:14px 4px}
-.score{font-size:52px;font-weight:850;color:var(--accent);margin:4px}
-.review{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 2px;border-bottom:1px solid #eceef5;font-size:14px}
-.review .miss{color:var(--bad)}
-.review .hit{color:var(--good)}
-@media(max-width:420px){body{padding:12px}.card{padding:15px}.choices{gap:8px}.choice{font-size:16px;padding:13px 7px}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5}
+main{max-width:30rem;margin:0 auto;padding:1.25rem}
+h1{font-size:1.2rem;margin:.25rem 0 1rem}
+p{margin:.5rem 0}
+#info{display:flex;justify-content:space-between}
+progress{width:100%;height:.4rem;accent-color:var(--accent)}
+#kanji{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:4.5rem;text-align:center;margin:1rem auto;padding:1.5rem .5rem;background:var(--card);border:2px solid var(--line);background-image:linear-gradient(var(--line),var(--line)),linear-gradient(var(--line),var(--line));background-size:1px 100%,100% 1px;background-position:center;background-repeat:no-repeat}
+#kanji span{background:var(--card);padding:0 .3rem}
+button{display:block;width:100%;margin:.5rem 0;padding:.8rem 1rem;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:.4rem;text-align:left;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:default}
+button.ok{border-color:var(--ok);color:var(--ok);font-weight:700}
+button.no{border-color:var(--no);color:var(--no)}
+.main{text-align:center;border-color:var(--accent);color:var(--accent);font-weight:700}
+li{margin:.3rem 0}
+[hidden]{display:none}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-<div class="kicker">日本語 • KANJI PRACTICE</div>
-<h1>漢字の読み方クイズ</h1>
-<div class="sub">Latihan membaca kanji dengan 作</div>
-</header>
-<main class="card" id="app">
-<div class="row"><span id="progress">Soal 1 dari 17</span><span id="score">Benar: 0</span></div>
-<div class="track"><div class="fill" id="fill"></div></div>
-<div class="prompt"><div class="kanji" id="kanji">作る</div><div class="instruction">Pilih cara baca yang benar dalam hiragana</div></div>
-<div class="choices" id="choices"></div>
-<div class="feedback" id="feedback" aria-live="polite"></div>
-<button class="action" id="next" disabled>Periksa jawaban</button>
-<p class="small">Urutan soal dan pilihan jawaban diacak setiap kali kuis dimulai.</p>
-</main>
+<main>
+<h1>Kuis kanji 作: cara baca dan arti</h1>
+<div id="quiz">
+  <div id="info"><span id="num"></span><span id="score"></span></div>
+  <progress id="bar" max="34" value="0" aria-label="Kemajuan"></progress>
+  <div id="kanji" lang="ja"><span></span></div>
+  <p id="ask"></p>
+  <div id="opts"></div>
+  <p id="feedback" role="status"></p>
+  <button class="main" id="next" hidden>Soal berikutnya</button>
 </div>
+<div id="result" hidden>
+  <p id="final"></p>
+  <ul id="wrong"></ul>
+  <button class="main" id="retry" hidden>Ulangi yang salah</button>
+  <button class="main" id="restart">Mulai dari awal</button>
+</div>
+</main>
 <script>
-const bank = [
- {k:"作る",r:"つくる",m:"membuat"},
- {k:"作",r:"さく",m:"membuat; karya (bacaan on'yomi yang dipelajari di daftar ini)"},
- {k:"作り",r:"つくり",m:"cara membuat; bentuk; struktur"},
- {k:"作成",r:"さくせい",m:"pembuatan; penyusunan (dokumen/data)"},
- {k:"製作",r:"せいさく",m:"produksi; pembuatan benda/produk"},
- {k:"作戦",r:"さくせん",m:"strategi; rencana"},
- {k:"制作",r:"せいさく",m:"produksi/pembuatan karya kreatif"},
- {k:"作物",r:"さくもつ",m:"tanaman hasil budidaya; hasil pertanian"},
- {k:"作文",r:"さくぶん",m:"karangan; tulisan/esai"},
- {k:"動作",r:"どうさ",m:"gerakan; tindakan"},
- {k:"作動",r:"さどう",m:"beroperasi; bekerja (mesin/perangkat)"},
- {k:"作品",r:"さくひん",m:"karya; hasil ciptaan"},
- {k:"操作",r:"そうさ",m:"pengoperasian; manipulasi; mengendalikan"},
- {k:"作用",r:"さよう",m:"作用; pengaruh; efek/aksi"},
- {k:"作曲",r:"さっきょく",m:"menggubah musik; komposisi musik"},
- {k:"作業",r:"さぎょう",m:"pekerjaan; proses kerja"},
- {k:"作者",r:"さくしゃ",m:"pengarang; pencipta"}
+const data=[
+["作る","つくる","membuat"],
+["作","さく","karya (buatan seseorang)"],
+["作り","つくり","cara pembuatan, susunan"],
+["作成","さくせい","penyusunan (dokumen, data)"],
+["製作","せいさく","produksi barang (manufaktur)"],
+["作戦","さくせん","strategi, taktik"],
+["制作","せいさく","penciptaan karya (seni, film)"],
+["作物","さくもつ","tanaman hasil panen"],
+["作文","さくぶん","karangan"],
+["動作","どうさ","gerakan, tindakan"],
+["作動","さどう","bekerjanya mesin atau alat"],
+["作品","さくひん","hasil karya"],
+["操作","そうさ","pengoperasian"],
+["作用","さよう","efek, pengaruh"],
+["作曲","さっきょく","menggubah lagu"],
+["作業","さぎょう","pekerjaan, aktivitas kerja"],
+["作者","さくしゃ","pengarang, pencipta"]
 ];
-let order=[], idx=0, score=0, selected=null, history=[];
 const $=id=>document.getElementById(id);
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function start(){order=shuffle(bank);idx=0;score=0;selected=null;history=[];$("app").innerHTML=`
-<div class="row"><span id="progress"></span><span id="score"></span></div>
-<div class="track"><div class="fill" id="fill"></div></div>
-<div class="prompt"><div class="kanji" id="kanji"></div><div class="instruction">Pilih cara baca yang benar dalam hiragana</div></div>
-<div class="choices" id="choices"></div><div class="feedback" id="feedback" aria-live="polite"></div>
-<button class="action" id="next" disabled>Periksa jawaban</button>
-<p class="small">Urutan soal dan pilihan jawaban diacak setiap kali kuis dimulai.</p>`;render()}
-function render(){
- const q=order[idx];selected=null;
- $("progress").textContent=`Soal ${idx+1} dari ${order.length}`;
- $("score").textContent=`Benar: ${score}`;
- $("fill").style.width=`${idx/order.length*100}%`;
- $("kanji").textContent=q.k;
- $("feedback").className="feedback";$("feedback").innerHTML="";
- $("next").disabled=true;$("next").textContent="Periksa jawaban";
- $("next").onclick=()=>{if(selected===null)return;if(idx<order.length-1){idx++;render()}else result()};
- let distract=shuffle([...new Set(bank.map(x=>x.r).filter(r=>r!==q.r))]).slice(0,3);
- let opts=shuffle([q.r,...distract]);
- $("choices").innerHTML="";
- opts.forEach((r,n)=>{let b=document.createElement("button");b.className="choice";b.textContent=["A","B","C","D"][n]+".  "+r;b.onclick=()=>choose(r,b);$("choices").appendChild(b)});
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let list,i,score,missed;
+
+function start(qs){
+  list=shuffle(qs||data.flatMap((_,n)=>[[n,1],[n,2]]));
+  i=0;score=0;missed=[];
+  $("bar").max=list.length;
+  $("quiz").hidden=false;$("result").hidden=true;
+  show();
 }
-function choose(r,btn){
- if(selected!==null)return;selected=r;
- const q=order[idx],ok=r===q.r;if(ok)score++;
- history.push({q,ok,chosen:r});
- [...$("choices").children].forEach(b=>{b.disabled=true;let val=b.textContent.split(".  ")[1];if(val===q.r)b.classList.add("correct");else if(val===r)b.classList.add("wrong")});
- $("feedback").className="feedback show";
- $("feedback").innerHTML=`<strong>${ok?"Benar!":"Belum tepat."}</strong>Cara baca: <b>${q.r}</b><br>Arti: ${q.m}`;
- $("score").textContent=`Benar: ${score}`;
- $("next").disabled=false;$("next").textContent=idx===order.length-1?"Lihat hasil":"Soal berikutnya";
+function show(){
+  const [n,t]=list[i],item=data[n];
+  $("num").textContent=`Soal ${i+1} dari ${list.length}`;
+  $("score").textContent=`Benar: ${score}`;
+  $("bar").value=i;
+  $("kanji").firstElementChild.textContent=item[0];
+  $("ask").textContent=t===1?"Bagaimana cara bacanya?":"Apa artinya?";
+  $("feedback").textContent="";$("next").hidden=true;
+  const others=shuffle([...new Set(data.map(d=>d[t]))].filter(v=>v!==item[t])).slice(0,3);
+  $("opts").replaceChildren(...shuffle([item[t],...others]).map(v=>{
+    const b=document.createElement("button");
+    b.textContent=v;
+    b.onclick=()=>answer(b,item[t]);
+    return b;
+  }));
 }
-function result(){
- $("fill").style.width="100%";
- let pct=Math.round(score/order.length*100);
- $("app").innerHTML=`<div class="result"><div class="kicker">HASIL LATIHAN</div><div class="score">${score}/${order.length}</div><h2>${pct===100?"Sempurna!":pct>=75?"Bagus! Terus berlatih.":"Ayo ulangi sekali lagi!"}</h2><p class="sub">Nilai: ${pct}%</p></div><h3>Rekap jawaban</h3><div id="review"></div><button class="action" onclick="start()">Ulangi kuis</button>`;
- history.forEach(({q,ok,chosen})=>{let d=document.createElement("div");d.className="review";d.innerHTML=`<span><b>${q.k}</b>　${q.r}<br><small>${q.m}</small>${ok?"":`<br><small>Jawabanmu: ${chosen}</small>`}</span><b class="${ok?"hit":"miss"}">${ok?"✓":"✕"}</b>`;$("review").appendChild(d)});
+function answer(btn,right){
+  const item=data[list[i][0]];
+  for(const b of $("opts").children){b.disabled=true;if(b.textContent===right){b.classList.add("ok");b.textContent="✓ "+right}}
+  if(btn.classList.contains("ok")){score++;}
+  else{btn.classList.add("no");btn.textContent="✗ "+btn.textContent;missed.push(list[i])}
+  $("score").textContent=`Benar: ${score}`;
+  $("feedback").textContent=`${item[0]} (${item[1]}): ${item[2]}`;
+  $("next").textContent=i===list.length-1?"Lihat hasil":"Soal berikutnya";
+  $("next").hidden=false;
 }
+$("next").onclick=()=>{
+  if(++i<list.length)return show();
+  $("quiz").hidden=true;$("result").hidden=false;
+  $("final").textContent=`Skor kamu ${score} dari ${list.length}.`;
+  const words=[...new Set(missed.map(q=>q[0]))];
+  $("wrong").replaceChildren(...words.map(n=>{const li=document.createElement("li");li.textContent=`${data[n][0]} (${data[n][1]}): ${data[n][2]}`;return li}));
+  $("retry").hidden=!missed.length;
+};
+$("retry").onclick=()=>start(missed);
+$("restart").onclick=()=>start();
 start();
 </script>
 </body>
