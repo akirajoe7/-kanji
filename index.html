@@ -117,7 +117,7 @@ function result(){
  $("app").innerHTML=`<div class="result"><div class="kicker">HASIL LATIHAN</div><div class="score">${score}/${order.length}</div><h2>${pct===100?"Sempurna!":pct>=75?"Bagus! Terus berlatih.":"Ayo ulangi sekali lagi!"}</h2><p class="sub">Nilai: ${pct}%</p></div><h3>Rekap jawaban</h3><div id="review"></div><button class="action" onclick="start()">Ulangi kuis</button>`;
  history.forEach(({q,ok,chosen})=>{let d=document.createElement("div");d.className="review";d.innerHTML=`<span><b>${q.k}</b>　${q.r}<br><small>${q.m}</small>${ok?"":`<br><small>Jawabanmu: ${chosen}</small>`}</span><b class="${ok?"hit":"miss"}">${ok?"✓":"✕"}</b>`;$("review").appendChild(d)});
 }
-render();
+start();
 </script>
 </body>
 </html>
